@@ -11,5 +11,24 @@ fn main() {
     let rc_bad = json_table::records_to_rows("{\"id\":1}", tbl);
     assert(rc_bad == 1 && json_table::table_diagnostic(rc_bad) == "expected_array");
     assert(tbl.row_count == 2);
+
+    // Out-of-bounds cell, empty array, malformed records, capacity limits & diagnostics
+    assert(json_table::get_cell(tbl, -1, 0) == "");
+    var t2 = json_table::Table { .. };
+    assert(json_table::records_to_rows(" [ ] ", t2) == 0 && t2.row_count == 0);
+    assert(json_table::records_to_rows("[]x", t2) == 1);
+    assert(json_table::records_to_rows("[1]", t2) == 2);
+    assert(json_table::records_to_rows("[{},{},{},{},{},{},{},{},{}]", t2) == 3);
+    assert(json_table::records_to_rows("[{1:2}]", t2) == 2);
+    assert(json_table::records_to_rows("[{\"unterm", t2) == 2);
+    assert(json_table::records_to_rows("[{\"a\" 1}]", t2) == 2);
+    assert(json_table::records_to_rows("[{\"a\":", t2) == 2);
+    assert(json_table::records_to_rows("[{\"c1\":1,\"c2\":2,\"c3\":3,\"c4\":4,\"c5\":5,\"c6\":6,\"c7\":7,\"c8\":8,\"c9\":9}]", t2) == 3);
+    assert(json_table::records_to_rows("[{\"a\":1 x}]", t2) == 2);
+    assert(json_table::records_to_rows("[{\"a\":1}x]", t2) == 1);
+    assert(json_table::records_to_rows("[{\"a\":1}]x", t2) == 1);
+    assert(json_table::table_diagnostic(0) == "ok");
+    assert(json_table::table_diagnostic(2) == "invalid_record");
+    assert(json_table::table_diagnostic(3) == "capacity_exceeded");
     print("E2E OK");
 }
