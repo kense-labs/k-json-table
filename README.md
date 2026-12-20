@@ -1,6 +1,6 @@
 # k-json-table
 
-K0236 · 记录转表格 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0236 · 记录转表格 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 JSON 对象数组转规范表格行列模型，自动提取列头、按行对齐并为缺失列填充空值，拒绝非数组或非对象记录。
 
@@ -11,7 +11,7 @@ JSON 对象数组转规范表格行列模型，自动提取列头、按行对齐
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import json_table;`：
 
 ```sh
-k add kense-labs/k-json-table --version "^0.1.0"
+k add kense-labs/k-json-table --version "^0.1.1"
 k lock
 k audit
 ```
