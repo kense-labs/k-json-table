@@ -1,7 +1,7 @@
 namespace json_table;
 
 import std;
-import .internal.core;
+import .internal.json_table_core;
 
 struct Cell {
     text:    u8[..31] = "",
@@ -47,15 +47,15 @@ fn get_cell(t: Table&, row: i64, col: i64) -> const u8[:] {
 fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
     var next = Table { .. };
     var p: i64 = 0;
-    core::skip_ws(src, p);
+    json_table_core::skip_ws(src, p);
     if p >= src.len || src[p] != 91 {
         return 1;
     }
     p += 1;
-    core::skip_ws(src, p);
+    json_table_core::skip_ws(src, p);
     if p < src.len && src[p] == 93 {
         p += 1;
-        core::skip_ws(src, p);
+        json_table_core::skip_ws(src, p);
         if p != src.len {
             return 1;
         }
@@ -63,7 +63,7 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
         return 0;
     }
     while p < src.len {
-        core::skip_ws(src, p);
+        json_table_core::skip_ws(src, p);
         if p >= src.len || src[p] != 123 {
             return 2;
         }
@@ -72,22 +72,22 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
         }
         let r = next.row_count;
         p += 1;
-        core::skip_ws(src, p);
+        json_table_core::skip_ws(src, p);
         if p < src.len && src[p] == 125 {
             p += 1;
         } else {
             while p < src.len {
-                core::skip_ws(src, p);
-                let ks, ke, ok_k = core::read_str(src, p);
+                json_table_core::skip_ws(src, p);
+                let ks, ke, ok_k = json_table_core::read_str(src, p);
                 if !ok_k || ke - ks > 31 {
                     return 2;
                 }
-                core::skip_ws(src, p);
+                json_table_core::skip_ws(src, p);
                 if p >= src.len || src[p] != 58 {
                     return 2;
                 }
                 p += 1;
-                let vs, ve, ok_v = core::read_scalar(src, p);
+                let vs, ve, ok_v = json_table_core::read_scalar(src, p);
                 if !ok_v || ve - vs > 31 {
                     return 2;
                 }
@@ -102,7 +102,7 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
                     next.col_count += 1;
                 }
                 next.cells[r * 8 + col_idx] = Cell { text: src[vs..ve], present: true };
-                core::skip_ws(src, p);
+                json_table_core::skip_ws(src, p);
                 if p < src.len && src[p] == 44 {
                     p += 1;
                 } else if p < src.len && src[p] == 125 {
@@ -114,7 +114,7 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
             }
         }
         next.row_count += 1;
-        core::skip_ws(src, p);
+        json_table_core::skip_ws(src, p);
         if p < src.len && src[p] == 44 {
             p += 1;
         } else if p < src.len && src[p] == 93 {
@@ -124,7 +124,7 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
             return 1;
         }
     }
-    core::skip_ws(src, p);
+    json_table_core::skip_ws(src, p);
     if p != src.len {
         return 1;
     }

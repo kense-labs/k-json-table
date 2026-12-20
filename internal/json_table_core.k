@@ -1,4 +1,4 @@
-namespace core;
+namespace json_table_core;
 
 import std;
 
