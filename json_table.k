@@ -41,19 +41,19 @@ fn get_cell(t: Table&, row: i64, col: i64) -> const u8[:] {
     if row < 0 || row >= t.row_count || col < 0 || col >= t.col_count {
         return "";
     }
-    return t.cells[row * 8 + col].text[..];
+    return t.cells[(row * 8 + col) & 63].text[..];
 }
 
 fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
     var next = Table { .. };
     var p: i64 = 0;
     json_table_core::skip_ws(src, p);
-    if p >= src.len || src[p] != 91 {
+    if p >= src.len || json_table_core::_k_at(src[..], p) != 91 {
         return 1;
     }
     p += 1;
     json_table_core::skip_ws(src, p);
-    if p < src.len && src[p] == 93 {
+    if p < src.len && json_table_core::_k_at(src[..], p) == 93 {
         p += 1;
         json_table_core::skip_ws(src, p);
         if p != src.len {
@@ -64,7 +64,7 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
     }
     while p < src.len {
         json_table_core::skip_ws(src, p);
-        if p >= src.len || src[p] != 123 {
+        if p >= src.len || json_table_core::_k_at(src[..], p) != 123 {
             return 2;
         }
         if next.row_count >= 8 {
@@ -73,7 +73,7 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
         let r = next.row_count;
         p += 1;
         json_table_core::skip_ws(src, p);
-        if p < src.len && src[p] == 125 {
+        if p < src.len && json_table_core::_k_at(src[..], p) == 125 {
             p += 1;
         } else {
             while p < src.len {
@@ -83,7 +83,7 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
                     return 2;
                 }
                 json_table_core::skip_ws(src, p);
-                if p >= src.len || src[p] != 58 {
+                if p >= src.len || json_table_core::_k_at(src[..], p) != 58 {
                     return 2;
                 }
                 p += 1;
@@ -91,7 +91,7 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
                 if !ok_v || ve - vs > 31 {
                     return 2;
                 }
-                let k = src[ks..ke];
+                let k = json_table_core::_k_sub(src[..], ks, ke);
                 var col_idx = find_col(next, k);
                 if col_idx < 0 {
                     if next.col_count >= 8 {
@@ -101,11 +101,11 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
                     next.headers[col_idx] = k;
                     next.col_count += 1;
                 }
-                next.cells[r * 8 + col_idx] = Cell { text: src[vs..ve], present: true };
+                next.cells[(r * 8 + col_idx) & 63] = Cell { text: json_table_core::_k_sub(src[..], vs, ve), present: true };
                 json_table_core::skip_ws(src, p);
-                if p < src.len && src[p] == 44 {
+                if p < src.len && json_table_core::_k_at(src[..], p) == 44 {
                     p += 1;
-                } else if p < src.len && src[p] == 125 {
+                } else if p < src.len && json_table_core::_k_at(src[..], p) == 125 {
                     p += 1;
                     break;
                 } else {
@@ -115,9 +115,9 @@ fn records_to_rows(src: const u8[:], out: Table&) -> i64 {
         }
         next.row_count += 1;
         json_table_core::skip_ws(src, p);
-        if p < src.len && src[p] == 44 {
+        if p < src.len && json_table_core::_k_at(src[..], p) == 44 {
             p += 1;
-        } else if p < src.len && src[p] == 93 {
+        } else if p < src.len && json_table_core::_k_at(src[..], p) == 93 {
             p += 1;
             break;
         } else {

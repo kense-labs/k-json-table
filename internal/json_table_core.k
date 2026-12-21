@@ -2,19 +2,28 @@ namespace json_table_core;
 
 import std;
 
-fn skip_ws(s: const u8[:], p: i64&) {
-    while p < s.len && (s[p] == 32 || s[p] == 9 || s[p] == 10 || s[p] == 13) {
+inline fn _k_sub(b: const u8[:], a: i64, c: i64) -> const u8[:] {
+    let lo = if a < 0 { 0 } else if a > b.len { b.len } else { a };
+    let hi = if c < lo { lo } else if c > b.len { b.len } else { c };
+    return b[lo..hi];
+}
+
+inline fn _k_at(b: const u8[:], i: i64) -> u8 {
+    return if i >= 0 && i < b.len { b[i] } else { 0 };
+}
+inline fn skip_ws(s: const u8[:], p: i64&) {
+    while p < s.len && (_k_at(s[..], p) == 32 || _k_at(s[..], p) == 9 || _k_at(s[..], p) == 10 || _k_at(s[..], p) == 13) {
         p += 1;
     }
 }
 
-fn read_str(s: const u8[:], p: i64&) -> i64, i64, bool {
-    if p >= s.len || s[p] != 34 {
+inline fn read_str(s: const u8[:], p: i64&) -> i64, i64, bool {
+    if p >= s.len || _k_at(s[..], p) != 34 {
         return 0, 0, false;
     }
     p += 1;
     let st = p;
-    while p < s.len && s[p] != 34 {
+    while p < s.len && _k_at(s[..], p) != 34 {
         p += 1;
     }
     if p >= s.len {
@@ -25,16 +34,16 @@ fn read_str(s: const u8[:], p: i64&) -> i64, i64, bool {
     return st, en, true;
 }
 
-fn read_scalar(s: const u8[:], p: i64&) -> i64, i64, bool {
+inline fn read_scalar(s: const u8[:], p: i64&) -> i64, i64, bool {
     skip_ws(s, p);
     if p >= s.len {
         return 0, 0, false;
     }
-    if s[p] == 34 {
+    if _k_at(s[..], p) == 34 {
         return read_str(s, p);
     }
     let st = p;
-    while p < s.len && s[p] != 44 && s[p] != 125 && s[p] != 32 && s[p] != 10 {
+    while p < s.len && _k_at(s[..], p) != 44 && _k_at(s[..], p) != 125 && _k_at(s[..], p) != 32 && _k_at(s[..], p) != 10 {
         p += 1;
     }
     return st, p, p > st;
