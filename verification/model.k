@@ -32,6 +32,7 @@ fn main() {
                     let actual = rc == 0;
                     let post = if expected {
                         tbl.row_count == rows && tbl.col_count == want_cols
+                            && (rows == 0 || (json_table::header(tbl, 0) == "a" && json_table::has_cell(tbl, 0, 0) && json_table::get_cell_by_name(tbl, 0, "a") == "1"))
                     } else {
                         tbl.row_count == 0 && rc != 0
                     };

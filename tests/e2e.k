@@ -30,5 +30,10 @@ fn main() {
     assert(json_table::table_diagnostic(0) == "ok");
     assert(json_table::table_diagnostic(2) == "invalid_record");
     assert(json_table::table_diagnostic(3) == "capacity_exceeded");
+    assert(json_table::header(tbl, 0) == "id" && json_table::header(tbl, 2) == "role" && json_table::header(tbl, 9) == "");
+    assert(json_table::has_cell(tbl, 0, 1) && !json_table::has_cell(tbl, 1, 1) && !json_table::has_cell(tbl, 9, 0));
+    assert(json_table::get_cell_by_name(tbl, 1, "role") == "ops" && json_table::get_cell_by_name(tbl, 0, "missing") == "");
+    var csv = str("");
+    assert(json_table::to_csv(tbl, csv) == 2 && csv[..] == "id,name,role\n1,a,\n2,,ops\n");
     print("E2E OK");
 }

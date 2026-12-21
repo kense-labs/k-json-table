@@ -3,8 +3,14 @@
 建议导入名为 `json_table`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-records_to_rows(input, options) -> Result
-table_diagnostic(error) -> Diagnostic
+records_to_rows(src, out) -> i64
+find_col(t, name) -> i64
+header(t, col) -> const u8[:]
+has_cell(t, row, col) -> bool
+get_cell(t, row, col) -> const u8[:]
+get_cell_by_name(t, row, col_name) -> const u8[:]
+to_csv(t, out) -> i64
+table_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |

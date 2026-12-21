@@ -2,6 +2,14 @@
 
 All notable changes to `k-json-table` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- Added `header`, `has_cell`, `get_cell_by_name`, and `to_csv` helpers for `Table`.
+
+### Changed
+- Avoided temporary 2.4 KB `Table` copy in `records_to_rows` when target `Table` is empty.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification
